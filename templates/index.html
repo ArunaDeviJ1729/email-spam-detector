@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Spam Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="header">
+    <h1>Email Spam Detector</h1>
+    <p>Paste your email below to check if it is spam or not</p>
+</div>
+
+<div class="container">
+
+    <form method="POST">
+        <textarea name="email" rows="6" placeholder="Paste your email text here..."></textarea>
+        <button type="submit">Check Email</button>
+    </form>
+
+    {% if result %}
+    <div class="result-box {{ 'spam' if result == 'SPAM' else 'not-spam' }}">
+        <h2>{{ result }}</h2>
+        <p>Confidence: {{ confidence }}%</p>
+        <div class="meter">
+            <div class="meter-fill" style="width: {{ confidence }}%"></div>
+        </div>
+
+        {% if reasons %}
+        <div class="reasons">
+            <h3>Why this is flagged:</h3>
+            <ul>
+            {% for reason in reasons %}
+                <li>{{ reason }}</li>
+            {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <div class="highlighted-email">
+            <h3>Email Analysis:</h3>
+            <p>{{ highlighted_email | safe }}</p>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if history %}
+    <div class="history">
+        <h3>Recent History</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Email Preview</th>
+                    <th>Result</th>
+                    <th>Confidence</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for row in history %}
+                <tr>
+                    <td>{{ row[0] }}</td>
+                    <td class="{{ 'spam-text' if row[1] == 'SPAM' else 'safe-text' }}">{{ row[1] }}</td>
+                    <td>{{ row[2] }}%</td>
+                    <td>{{ row[3] }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>
